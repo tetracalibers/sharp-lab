@@ -1,5 +1,21 @@
 import sharp from 'sharp'
 
+/* parameters --------------------------------- */
+
+// 調整ポイント
+const pad = 3 // 余白 (px)
+const threshold = 100 // 背景判定の中心値（マンハッタン距離）
+const feather = 2 // ふちの滑らかさ（px）: 1〜3が無難
+
+// ソフトマスク用：threshold の前後で滑らかに遷移させる幅
+// 例: dist <= (threshold - featherWidth) は背景寄り(0)
+//     dist >= (threshold + featherWidth) は前景寄り(255)
+const featherWidth = 24 // ここは画像次第。ギザつくなら増やす、抜けが甘いなら減らす
+
+const inputPath = 'images/marmot.jpg'
+
+/* -------------------------------------------- */
+
 export type Tile = {
   row: number
   col: number
@@ -314,16 +330,6 @@ function boxBlurU8(
 
 // --------- ここまでユーティリティ ---------
 
-// 調整ポイント
-const pad = 3 // 余白 (px)
-const threshold = 100 // 背景判定の中心値（マンハッタン距離）
-const feather = 2 // ふちの滑らかさ（px）: 1〜3が無難
-
-// ソフトマスク用：threshold の前後で滑らかに遷移させる幅
-// 例: dist <= (threshold - featherWidth) は背景寄り(0)
-//     dist >= (threshold + featherWidth) は前景寄り(255)
-const featherWidth = 24 // ここは画像次第。ギザつくなら増やす、抜けが甘いなら減らす
-
 async function processOneTile(tile: Tile, bgColors: ReadonlyArray<RGB>) {
   const { width, height, rgba: data } = tile
 
@@ -382,11 +388,6 @@ async function processOneTile(tile: Tile, bgColors: ReadonlyArray<RGB>) {
 }
 
 async function main() {
-  // TODO: input画像を2種類使っているので整理する
-  const inputPath = 'output/marmot-tiles/marmot_r5_c2.png'
-
-  const tiles = await splitImageToTiles('images/marmot.jpg', 6, 4)
-
   const img = sharp(inputPath).ensureAlpha()
   const { data, info } = await img.raw().toBuffer({ resolveWithObject: true })
   const { width, height, channels } = info
@@ -398,6 +399,7 @@ async function main() {
     throw new Error('Failed to estimate background colors')
   }
 
+  const tiles = await splitImageToTiles(inputPath, 6, 4)
   // loop over tiles by Promise.all
   const processedTiles = await Promise.all(
     tiles.map((tile) => processOneTile(tile, bgColors))
@@ -407,7 +409,7 @@ async function main() {
   await Promise.all(
     processedTiles.map((tileData, i) => {
       const tile = tiles[i]
-      const tilePath = `output/mask-blur-tiles/marmot_r${tile.row}_c${tile.col}_mask-blurred.png`
+      const tilePath = `output/mask-blur-tiles-v2/marmot/marmot_r${tile.row}_c${tile.col}.png`
 
       const { width, height } = tile
       return sharp(tileData, {
