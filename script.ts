@@ -15,6 +15,9 @@ const featherWidth = 24 // ここは画像次第。ギザつくなら増やす�
 const inputPath = 'images/marmot.jpg'
 const outputKey = 'marmot'
 
+const rows = 6
+const cols = 4
+
 /* -------------------------------------------- */
 
 export type Tile = {
@@ -32,8 +35,8 @@ export type Tile = {
  */
 export async function splitImageToTiles(
   inputPathOrBuffer: string | Buffer,
-  rows = 6,
-  cols = 4
+  rows: number,
+  cols: number
 ): Promise<Tile[]> {
   const base = sharp(inputPathOrBuffer)
   const meta = await base.metadata()
@@ -400,7 +403,7 @@ async function main() {
     throw new Error('Failed to estimate background colors')
   }
 
-  const tiles = await splitImageToTiles(inputPath, 6, 4)
+  const tiles = await splitImageToTiles(inputPath, rows, cols)
   // loop over tiles by Promise.all
   const processedTiles = await Promise.all(
     tiles.map((tile) => processOneTile(tile, bgColors))
