@@ -1,0 +1,17 @@
+{
+  "name": "sharp-lab",
+  "scripts": {
+    "transform": "tsx transform.ts",
+    "mask": "tsx mask.ts",
+    "mask-blur": "tsx mask-blur.ts",
+    "mask-blur-tiles": "tsx mask-blur-tiles.ts",
+    "main": "tsx script.ts"
+  },
+  "type": "module",
+  "dependencies": {
+    "sharp": "^0.34.5"
+  },
+  "devDependencies": {
+    "tsx": "^4.21.0"
+  }
+}
