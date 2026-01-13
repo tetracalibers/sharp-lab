@@ -13,6 +13,7 @@ const feather = 2 // ふちの滑らかさ（px）: 1〜3が無難
 const featherWidth = 24 // ここは画像次第。ギザつくなら増やす、抜けが甘いなら減らす
 
 const inputPath = 'images/marmot.jpg'
+const outputKey = 'marmot'
 
 /* -------------------------------------------- */
 
@@ -409,7 +410,7 @@ async function main() {
   await Promise.all(
     processedTiles.map((tileData, i) => {
       const tile = tiles[i]
-      const tilePath = `output/mask-blur-tiles-v2/marmot/marmot_r${tile.row}_c${tile.col}.png`
+      const tilePath = `output/mask-blur-tiles-v2/${outputKey}/${outputKey}_r${tile.row}_c${tile.col}.png`
 
       const { width, height } = tile
       return sharp(tileData, {
