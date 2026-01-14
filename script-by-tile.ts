@@ -22,7 +22,7 @@ const cols = 1
 
 /* -------------------------------------------- */
 
-export type Tile = {
+type Tile = {
   row: number
   col: number
   index: number
@@ -35,7 +35,7 @@ export type Tile = {
  * 画像を rows×cols に等分割して、各タイルを raw RGBA(Buffer) として返す
  * - 端数は最後の行/列で吸収して「端まで」取る
  */
-export async function splitImageToTiles(
+async function splitImageToTiles(
   inputPathOrBuffer: string | Buffer,
   rows: number,
   cols: number
@@ -90,9 +90,9 @@ export async function splitImageToTiles(
 
 /* -------------------------------------------- */
 
-export type RGB = readonly [number, number, number]
+type RGB = readonly [number, number, number]
 
-export type EstimateOptions = {
+type EstimateOptions = {
   patch?: number
   quantBits?: number
   minDist?: number
@@ -102,7 +102,7 @@ export type EstimateOptions = {
 /**
  * RGBA rawバッファから、四隅パッチの頻出色2つを推定する
  */
-export function estimateCheckerColorsFromCornersRGBA(
+function estimateCheckerColorsFromCornersRGBA(
   rgba: Uint8Array | Buffer,
   width: number,
   height: number,

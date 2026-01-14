@@ -9,7 +9,6 @@ await fs.mkdir(outDir, { recursive: true })
 
 // ========= settings =========
 
-// Red : 98	Green : 124	Blue : 161
 const borderColor = { r: 245, g: 245, b: 245, alpha: 1.0 }
 
 // supersampling
@@ -27,8 +26,6 @@ const ringBlur2 = ringBlur * scale
 
 // fill (tint) strength: 0..1
 const fillOpacity = 1 // 内部に乗せる色の濃さ（over時）
-// fill blend mode: 'over' | 'multiply' | 'overlay' | 'screen' etc.
-const fillBlend: sharp.Blend = 'xor'
 
 // ============================
 
@@ -181,7 +178,6 @@ const holeFill = await sharp(fillLayer2)
       blend: 'dest-over',
     },
   ])
-  ///.dilate(1)
   .png()
   .toBuffer()
 
