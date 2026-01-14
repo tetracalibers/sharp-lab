@@ -16,7 +16,6 @@
     "detection-transparent-v2": "tsx detection-transparent-v2.ts",
     "detection-transparent-soft": "tsx detection-transparent-soft.ts",
     "detection-transparent-soft-v2": "tsx detection-transparent-soft-v2.ts",
-    "detection-transparent-v3": "tsx detection-transparent-v3.ts",
     "detection-transparent-v4": "tsx detection-transparent-v4.ts",
     "border": "tsx border.ts",
     "border-outside-only": "tsx border-outside-only.ts",
