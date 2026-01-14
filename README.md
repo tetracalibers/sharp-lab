@@ -37,3 +37,10 @@
 `src/border-outside-only-soft-fill.ts`
 
 - シール風に縁取り
+
+---
+
+### TODO
+
+- 共通処理の関数化など、リファクタリング
+- [Commander.js](https://www.npmjs.com/package/commander)でオプションなどを使いやすく整備
