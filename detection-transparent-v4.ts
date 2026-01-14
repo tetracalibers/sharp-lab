@@ -130,7 +130,7 @@ type Tile = {
 // Debug utilities
 // ============================================================
 
-function to255Mask(mask01: Uint8Array): Uint8Array {
+function to255Mask(mask01: Uint8Array | Buffer): Uint8Array {
   const out = new Uint8Array(mask01.length)
   for (let i = 0; i < mask01.length; i++) out[i] = mask01[i] ? 255 : 0
   return out
@@ -185,7 +185,7 @@ function smoothstep01(x: number): number {
 // ============================================================
 
 function keepLargestComponent(
-  mask: Uint8Array,
+  mask: Uint8Array | Buffer,
   width: number,
   height: number
 ): void {
@@ -377,7 +377,11 @@ function markOuterBackgroundSoft(
 // Blur: simple box blur on 0..255 mask (separable would be faster;ここは読みやすさ優先)
 // ============================================================
 
-function floodFillOutside(data: Uint8Array, width: number, height: number) {
+function floodFillOutside(
+  data: Uint8Array | Buffer,
+  width: number,
+  height: number
+) {
   const outside = new Uint8Array(width * height)
   const stack = [[0, 0]]
 
