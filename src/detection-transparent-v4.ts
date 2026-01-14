@@ -2,7 +2,7 @@ import sharp from 'sharp'
 import fs from 'fs/promises'
 import path from 'path'
 
-const outputKey = 'marmot-2'
+const outputKey = 'cat'
 
 /* -------------------------------------------- */
 
@@ -668,9 +668,9 @@ async function main(inputPath: string, imageName: string) {
     )
 }
 
-const imagesDir = 'output/split-test-simple-v2/marmot-2'
-// const imagePaths = await fs.readdir(imagesDir)
-const imagePaths = ['09.png']
+const imagesDir = 'output/split-test-simple-v2/cat'
+const imagePaths = await fs.readdir(imagesDir)
+//const imagePaths = ['09.png']
 
 await fs.mkdir(`output/detection-transparent-v4/${outputKey}`, {
   recursive: true,
