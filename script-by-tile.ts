@@ -1,4 +1,5 @@
 import sharp from 'sharp'
+import fs from 'fs/promises'
 
 /* parameters --------------------------------- */
 
@@ -12,11 +13,12 @@ const feather = 2 // ふちの滑らかさ（px）: 1〜3が無難
 //     dist >= (threshold + featherWidth) は前景寄り(255)
 const featherWidth = 24 // ここは画像次第。ギザつくなら増やす、抜けが甘いなら減らす
 
-const inputPath = 'images/marmot.jpg'
-const outputKey = 'marmot'
+const inputPath = 'output/split-test-simple-v2/marmot-2/11.png'
+const outputKey = 'marmot-2_11'
+await fs.mkdir(`output/mask-blur-tiles-v2/${outputKey}`, { recursive: true })
 
-const rows = 6
-const cols = 4
+const rows = 1
+const cols = 1
 
 /* -------------------------------------------- */
 
@@ -110,7 +112,7 @@ export function estimateCheckerColorsFromCornersRGBA(
     minDist = 3,
     alphaMin = 16,
   }: EstimateOptions = {}
-): RGB[] | null {
+): ReadonlyArray<RGB> | null {
   const p = Math.max(1, Math.min(patch, width, height))
   const shift = 8 - quantBits
 
@@ -379,6 +381,15 @@ async function processOneTile(tile: Tile, bgColors: ReadonlyArray<RGB>) {
 
   // 4) 膨張マスク境界を feather px ぼかして滑らかに（ギザギザ防止）
   const dilatedSoft = boxBlurU8(dilated, width, height, feather)
+
+  // for debug
+  await sharp(dilatedSoft, {
+    raw: { width, height, channels: 1 },
+  })
+    .png()
+    .toFile(
+      `output/mask-blur-tiles-v2/${outputKey}/${outputKey}_r${tile.row}_c${tile.col}_dilatedSoft.png`
+    )
 
   // 5) 最終マスク = max(ソフトマスク, ぼかした膨張マスク)
   //    それを元画像αに掛け合わせて出力
