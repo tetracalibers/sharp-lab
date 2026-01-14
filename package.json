@@ -6,7 +6,6 @@
     "mask-blur": "tsx mask-blur.ts",
     "mask-blur-tiles": "tsx mask-blur-tiles.ts",
     "main-by-tile": "tsx script-by-tile.ts",
-    "main-by-detection": "tsx script-by-detection.ts",
     "split-cat": "tsx split-test.ts images/cat.jpg output/split-test/cat --rows 5 --cols 4 --th 42 --minArea 300 --pad 30",
     "split-marmot": "tsx split-test.ts output/marmot-erode.png output/split-test/marmot --rows 6 --cols 4 --th 42 --minArea 300 --pad 10",
     "test": "tsx test.ts",
