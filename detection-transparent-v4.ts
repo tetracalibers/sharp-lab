@@ -531,11 +531,6 @@ async function processOneTile(
   // --------------------------
   const outerStrength = markOuterBackgroundSoft(bgScore, width, height)
 
-  // outerBg(二値)に確定
-  // const outerBgBin = new Uint8Array(n) // 1=outer background
-  // for (let i = 0; i < n; i++)
-  //   outerBgBin[i] = outerStrength[i] >= outerCutoff ? 1 : 0
-
   const outerBg = await sharp(outerStrength, {
     raw: { width, height, channels: 1 },
   })
@@ -548,8 +543,6 @@ async function processOneTile(
   // --------------------------
   // Step 3) fg (0/255) を作る
   // --------------------------
-  //const fg = new Uint8Array(n) // 255=foreground, 0=outer background
-  //for (let i = 0; i < n; i++) fg[i] = outerBg[i] ? 0 : 255
 
   const fg = await sharp(outerBg, { raw: { width, height, channels: 1 } })
     .toColourspace('b-w')
@@ -560,23 +553,12 @@ async function processOneTile(
   // --------------------------
   // Step 3b) 最大成分選別のための橋渡し（検出用マスクだけ）
   // --------------------------
-  // fgForPick = close(fg, linkRadius) してから最大成分だけ残す
-  // その結果を元fgに掛け戻して“太りすぎ”を戻す
-  // const fgForPick =
-  //   linkRadius > 0
-  //     ? await closeBinaryMask(fg, width, height, linkRadius)
-  //     : fg.slice()
 
   keepLargestComponent(fg, width, height)
-
-  // fg を fgForPick でマスク（元fgの形状を維持しつつ、選ばれた成分だけ残す）
-  //for (let i = 0; i < n; i++) fg[i] = fg[i] && fgForPick[i] ? 255 : 0
 
   // --------------------------
   // Step 4) pad拡張 → feather blur で edgeSoft(0..255) を作る
   // --------------------------
-
-  //fillHolesBinaryMask(fg, width, height)
 
   // pad px ぶん膨張 → 余白確保
   const fgSoft = await sharp(fg, { raw: { width, height, channels: 1 } })
@@ -603,16 +585,6 @@ async function processOneTile(
     mask[i] = m > 255 ? 255 : m
   }
 
-  // 膨張マスク境界を feather px ぼかして滑らかに（ギザギザ防止）
-  //const fgSoft = feather > 0 ? boxBlurU8(fg, width, height, feather) : fgDilated
-
-  // const core = fgSoft // ここでは fg 自体をコア扱い。必要なら侵食などを追加できる
-
-  // const dilated =
-  //   pad > 0 ? await dilateBinaryMask(core, width, height, pad) : core.slice()
-  // const edgeSoft =
-  //   feather > 0 ? boxBlurU8(dilated, width, height, feather) : dilated
-
   // --------------------------
   // Step 5) アルファ合成
   // - outerBg: alpha=0
@@ -626,13 +598,6 @@ async function processOneTile(
       continue
     }
 
-    // エッジの外側はalphaを下げる
-    // if (isOutside(i % width, (i / width) | 0, width, outsideMask)) {
-    //   data[i * 4 + 3] = 0
-    //   continue
-    // }
-
-    //const m = fgSoft[i]! // 0..255
     const m = mask[i]! // 0..255
     if (preserveOriginalAlphaInside) {
       data[i * 4 + 3] = ((a0 * m) / 255) | 0
@@ -641,12 +606,6 @@ async function processOneTile(
     }
   }
 
-  // const result = await applyOuterSdfLikeFade(data, fg, width, height, {
-  //   threshold: 128,
-  //   falloffPx: 40,
-  //   strength: 1.0,
-  // })
-
   // --------------------------
   // Debug（任意）
   // --------------------------
@@ -654,19 +613,10 @@ async function processOneTile(
     const dir = `${opts.debugDir}/${opts.debugKey}`
     await dumpMaskPNG(`${dir}/bgScore.png`, bgScore, width, height)
     await dumpMaskPNG(`${dir}/outerStrength.png`, outerStrength, width, height)
-    // await dumpMaskPNG(
-    //   `${dir}/outerBgBin.png`,
-    //   to255Mask(outerBgBin),
-    //   width,
-    //   height
-    // )
     await dumpMaskPNG(`${dir}/outerBg.png`, to255Mask(outerBg), width, height)
     await dumpMaskPNG(`${dir}/fg.png`, fg, width, height)
-    //await dumpMaskPNG(`${dir}/fgForPick.png`, fgForPick, width, height)
-    //await dumpMaskPNG(`${dir}/fgDilated.png`, fgDilated, width, height)
     await dumpMaskPNG(`${dir}/fgSoft.png`, fgSoft, width, height)
     await dumpMaskPNG(`${dir}/edge.png`, edge.data, width, height)
-    //await dumpMaskPNG(`${dir}/result.png`, result, width, height)
     await dumpMaskPNG(`${dir}/mask.png`, mask, width, height)
     await dumpMaskPNG(
       `${dir}/outsideMask.png`,
@@ -729,7 +679,7 @@ await fs.mkdir(`output/detection-transparent-v4/${outputKey}/debug`, {
   recursive: true,
 })
 
-//console.log('Processing images in:', imagePaths)
+console.log('Processing images in:', imagePaths)
 
 for (const imagePath of imagePaths) {
   const inputPath = `${imagesDir}/${imagePath}`
